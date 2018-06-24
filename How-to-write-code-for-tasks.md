@@ -59,9 +59,10 @@ function my_task_function($page, &$taskData, $params) {
 
 ```
 ## $tasker->saveProgressAtMilestone()
-This method checks whether a milestone has been reached and saves task data if needed.  
-Since tasks may be running in the background you may retrieve the saved task data and report it to the user using any frontend technique (including TaskerAdmin).  
-The method also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.
+This method checks whether a milestone has been reached and returns true if yes.  
+It also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.  
+
+Since tasks may be running in the background (e.g. using Cron) you should retrieve the progress data and report it to the user using frontend techniques (e.g. TaskerAdmin).  
 
 ## The $taskData array
 This is a persistent storage that is stored in the task's page. It is passed by reference to your function.  
