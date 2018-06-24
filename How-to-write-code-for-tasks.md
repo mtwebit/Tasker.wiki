@@ -1,8 +1,7 @@
 Tasker will call your function that performs the long-running job and pass persistent and runtime arguments to it.
 
 ## Writing a function to be called by Tasker
-Your function performs a long running job.  
-There are two consequences:
+Your function performs a long running job. There are two consequences:
 * It should be prepared to be interrupted (e.g. when maximum execution time is reached) and continued later.
 * It should report the progress to the user periodically.  
 
