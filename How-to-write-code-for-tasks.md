@@ -69,7 +69,8 @@ function my_long_running_function($page, &$taskData, $params) {
 When the function returns Tasker will calculate the task's progress and save everything (including log messages) to the task's page.
 
 ## $tasker->saveProgressAtMilestone()
-This method checks whether a milestone has been reached and returns true if yes.  
+This method checks whether a milestone has been reached and returns true if yes.
+At milestones it also saves the task's progress including log messages in the task page log_messages field.  
 It also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.  
 
 Since tasks may be running in the background (e.g. using Cron) you should retrieve the progress data and report it to the user using frontend techniques (e.g. TaskerAdmin).  
