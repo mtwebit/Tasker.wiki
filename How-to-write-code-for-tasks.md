@@ -17,7 +17,7 @@ function my_task_function($page, &$taskData, $params) {
   // check if we have anything left
   if ($taskData['records_processed'] == $taskData['max_records']) {
     $taskData['task_done'] = 1;
-    $this->message('All records has been processed.');
+    $this->message('All records have been processed.');
     return true;
   }
 
