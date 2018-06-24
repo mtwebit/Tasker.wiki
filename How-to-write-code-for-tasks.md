@@ -5,7 +5,7 @@ Your function performs a long running job. There are two consequences:
 * Prepare to be interrupted (e.g. when maximum execution time is reached) and continued later
 * Report the progress to the user periodically.  
 
-Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress.  
+Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress. Some runtime parameters (including a reference to the $task object) is also passed to your function.  
 The skeleton of a long running job looks like this
 ```php
 function my_task_function($page, &$taskData, $params) {
@@ -58,12 +58,15 @@ function my_task_function($page, &$taskData, $params) {
 }
 
 ```
-The $taskData array is stored in the task's page. It is passed by reference to your function (see below for more details). You may add any array member to store the progress of your job.  
-The $tasker->saveProgressAtMilestone() method check whether a milestone has been reached and saves task data if yes. Others (like TaskerAdmin) may retrieve the saved task data and report it to the user.  
-Tasker also passes (non-persistent) runtime parameters for the function including a reference to the task object.  
+## $tasker->saveProgressAtMilestone()
+This method checks whether a milestone has been reached and saves task data if needed.  
+Since tasks may be running in the background you may retrieve the saved task data and report it to the user using any frontend technique (including TaskerAdmin).  
+The method also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.
 
 ## The $taskData array
-You may store any data that fits into a PHP array but there are some special members used by Tasker:  
+This is a persistent storage that is stored in the task's page. It is passed by reference to your function.  
+You may store any data that fits into a PHP array and can be saved using json_encode().  
+There are some special members used by Tasker:  
 * 'module': name of the class that holds the 'method';
 * 'method': name of the function to be called
 * 'pageid': ID of the parent page.
