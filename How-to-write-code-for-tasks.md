@@ -6,12 +6,13 @@ Your function performs a long running job. There are two consequences:
 * Report the progress to the user periodically.  
 
 Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress. Some runtime parameters (including a reference to the $task object) is also passed to your function.  
-The skeleton of a long running job looks like this
+
+The skeleton of a long running job may look like this
 ```php
-function my_task_function($page, &$taskData, $params) {
+function my_long_running_function($page, &$taskData, $params) {
   // initialize task data if this is the first invocation
   if ($taskData['records_processed'] == 0) {
-    $taskData['max_records'] = estimate_task_size();
+    $taskData['max_records'] = estimate_task_size(); // count record, file size etc.
   }
 
   // check if we have anything left
@@ -25,17 +26,24 @@ function my_task_function($page, &$taskData, $params) {
   $task = $params['task'];
 
   $processed = array();
+  $entrySerial = 0;
 
   foreach ($records and $record) {     // process data records
+    $entrySerial++;
+
+    // skip records that have been processed
+    if ($entrySerial <= $taskData['records_processed']) continue;
+
     if (!process_record($record)) {
-       $this->error('Error processing the record.');
-       return false;
+      $this->error('Error processing the record.');
+      return false; // the task will be stopped with an error message
+      // you may also report a warning message and continue with the next record
     }
 
-    $processed[] = $record;
     $taskData['records_processed']++;
+    $processed[] = $record;
 
-    // report the progress if a milestone was reached
+    // save the progress if a milestone was reached
     if ($tasker->saveProgressAtMilestone($task, $taskData)) {
       $this->message('Processing successful for '.implode(', ', $processed));
       $processed = array();
@@ -43,21 +51,23 @@ function my_task_function($page, &$taskData, $params) {
 
     // saveProgressAtMilestone() may have changed the task's state
     if (!$tasker->isActive($task)) {
-      $taskData['offset'] = $entrySerial;
       $taskData['task_done'] = 0;
       break; // the foreach loop
     }
+  } // end of the loop
 
   // check if we have processed all records
   if ($taskData['records_processed'] == $taskData['max_records']) {
     $taskData['task_done'] = 1;
-    $this->message('All records has been processed.');
+    $this->message('All records have been processed.');
   }
 
   return true;
 }
 
 ```
+When the function returns Tasker will calculate the task's progress and save everything (including log messages) to the task's page.
+
 ## $tasker->saveProgressAtMilestone()
 This method checks whether a milestone has been reached and returns true if yes.  
 It also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.  
@@ -71,7 +81,7 @@ There are some special members used by Tasker:
 * 'module': name of the class that holds the 'method';
 * 'method': name of the function to be called
 * 'pageid': ID of the parent page.
-* 'records_processed': number of records processed by your function
+* 'records_processed': number of records processed by your function (set to 0 at start)
 * 'max_records': maximum number of records to be processed
 * 'task_done': is the task done or not
 * 'dep': tasks that should be finished before the task can be executed
