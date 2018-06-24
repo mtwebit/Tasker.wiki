@@ -4,7 +4,7 @@ Tasker will call your function that performs the long-running job and pass persi
 Your function performs a long running job.  
 There are two consequences:
 * It should be prepared to be interrupted (e.g. when maximum execution time is reached) and continued later.
-* It should report the progress to the user periodically.
+* It should report the progress to the user periodically.  
 Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress.  
 The $taskData array is stored in the task's page. It is passed by reference to your function (see below for more details).  
 The $tasker->saveProgressAtMilestone() method check whether a milestone has been reached and saves task data if yes. Others (like TaskerAdmin) may retrieve the saved task data and report it to the user.  
