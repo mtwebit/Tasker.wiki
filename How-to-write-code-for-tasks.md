@@ -7,9 +7,6 @@ There are two consequences:
 * It should report the progress to the user periodically.  
 
 Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress.  
-The $taskData array is stored in the task's page. It is passed by reference to your function (see below for more details). You may add any array member to store the progress of your job.  
-The $tasker->saveProgressAtMilestone() method check whether a milestone has been reached and saves task data if yes. Others (like TaskerAdmin) may retrieve the saved task data and report it to the user.  
-Tasker also passes (non-persistent) runtime parameters for the function including a reference to the task object.  
 The skeleton of a long running job looks like this
 ```php
 function my_task_function($page, &$taskData, $params) {
@@ -62,6 +59,9 @@ function my_task_function($page, &$taskData, $params) {
 }
 
 ```
+The $taskData array is stored in the task's page. It is passed by reference to your function (see below for more details). You may add any array member to store the progress of your job.  
+The $tasker->saveProgressAtMilestone() method check whether a milestone has been reached and saves task data if yes. Others (like TaskerAdmin) may retrieve the saved task data and report it to the user.  
+Tasker also passes (non-persistent) runtime parameters for the function including a reference to the task object.  
 
 ## The $taskData array
 You may store any data that fits into a PHP array but there are some special members used by Tasker:  
