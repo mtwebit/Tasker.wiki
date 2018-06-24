@@ -2,8 +2,8 @@ Tasker will call your function that performs the long-running job and pass persi
 
 ## Writing a function to be called by Tasker
 Your function performs a long running job. There are two consequences:
-* It should be prepared to be interrupted (e.g. when maximum execution time is reached) and continued later.
-* It should report the progress to the user periodically.  
+* Prepare to be interrupted (e.g. when maximum execution time is reached) and continued later
+* Report the progress to the user periodically.  
 
 Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress.  
 The skeleton of a long running job looks like this
