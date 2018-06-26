@@ -2,9 +2,9 @@
 Instead of executing a long job (e.g. creating a large number of pages during an import) you can create a task and let Tasker manage the execution.
 ```php
 $tasker = wire('modules')->getModule('Tasker');
-$task = $tasker->createTask($class, $method, $page, 'Task title', $arguments);
+$task = $tasker->createTask($class, $method, $page, 'Task title', $taskData);
 ```
-The specified $method of the given $class will be called by tasker to execute the job. The optional $arguments array will be passed to the method.  
+The specified $method of the given $class will be called by tasker to execute the job. The optional $taskData array may contain data to be passed to the $method.  
 Tasker will create a hidden Task page below $page and save all this data into it.  
 
 # Executing a task
@@ -16,4 +16,4 @@ Tasker will automatically execute active tasks using one of its schedulers: Unix
 
 # Monitoring a task's execution
 TaskerAdmin provides a simple GUI to list tasks and monitor their status and execution.  
-You can also start, stop, reset and kill tasks, or edit the task pages.
+You can also start, stop, reset and kill tasks, or edit the task pages including their taskData array.
