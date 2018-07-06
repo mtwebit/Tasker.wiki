@@ -1,4 +1,5 @@
-Tasker will call your function that performs the long-running job and pass persistent and runtime arguments to it.
+Tasker will execute the long-running job in steps.  
+It's pretty simple but your code needs to be prepared for this.
 
 ## Writing a function to be called by Tasker
 Your function performs a long running job. There are two consequences:
