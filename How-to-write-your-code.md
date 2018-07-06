@@ -12,11 +12,11 @@ The skeleton of a long running job may look like this
 ```php
 function my_long_running_function($page, &$taskData, $params) {
   // initialize task data if this is the first invocation
-  if ($taskData['records_processed'] == 0) {
+  if (!$taskData['records_processed']) {
     $taskData['max_records'] = estimate_task_size(); // count record, file size etc.
   }
 
-  // check if we have anything left
+  // check if we have anything left to do
   if ($taskData['records_processed'] == $taskData['max_records']) {
     $taskData['task_done'] = 1;
     $this->message('All records have been processed.');
@@ -26,16 +26,21 @@ function my_long_running_function($page, &$taskData, $params) {
   $tasker = wire('modules')->get('Tasker');
   $task = $params['task'];
 
+  // array of processed entries
   $processed = array();
+  // the serial of the entry we process
   $entrySerial = 0;
+  // the next milestone when we save and report progress
+  $taskData['milestone'] = $entrySerial + 20;
 
-  foreach ($records and $record) {     // process data records
+  // process data records
+  foreach ($records and $record) {
     $entrySerial++;
 
     // skip records that have been processed
     if ($entrySerial <= $taskData['records_processed']) continue;
 
-    if (!process_record($record)) {
+    if (!process_record($record)) { // the actual record processor
       $this->error('Error processing the record.');
       return false; // the task will be stopped with an error message
       // you may also report a warning message and continue with the next record
@@ -45,14 +50,16 @@ function my_long_running_function($page, &$taskData, $params) {
     $processed[] = $record;
 
     // save the progress if a milestone was reached
-    if ($tasker->saveProgressAtMilestone($task, $taskData)) {
+    if ($tasker->saveProgressAtMilestone($task, $taskData, $params)) {
       $this->message('Processing successful for '.implode(', ', $processed));
+      $taskData['milestone'] = $entrySerial + 20;
       $processed = array();
     }
 
-    // saveProgressAtMilestone() may have changed the task's state
-    if (!$tasker->isActive($task)) {
+    // check whether the task is still allowed to execute
+    if (!$tasker->allowedToExecute($task, $params)) {
       $taskData['task_done'] = 0;
+      $taskData['offset'] = $entrySerial;
       break; // the foreach loop
     }
   } // end of the loop
@@ -67,14 +74,17 @@ function my_long_running_function($page, &$taskData, $params) {
 }
 
 ```
-When the function returns Tasker will calculate the task's progress and save everything (including log messages) to the task's page.
+When the function returns Tasker will calculate the task's progress and saves everything (including PW log messages) to the task's page.
 
 ## $tasker->saveProgressAtMilestone()
 This method checks whether a milestone has been reached and returns true if yes.
-At milestones it also saves the task's progress including log messages in the task page log_messages field.  
-It also checks for time and memory limits and external events (e.g. Unix signals sent to the task) and it deactivates the task when necessary. Your function should return if the task is no longer active.  
+At milestones Tasker also saves the task's progress including log messages so monitoring tools will see the updated task data.  
 
-Since tasks may be running in the background (e.g. using Cron) you should retrieve the progress data and report it to the user using frontend techniques (e.g. TaskerAdmin).  
+## $tasker->allowedToExecute()
+This returns false if
+* time or memory execution limits are close,
+* the task has been deactivated,
+* an external event happened and the task should be stopped.
 
 ## The $taskData array
 This is a persistent storage that is stored in the task's page. It is passed by reference to your function.  
@@ -88,7 +98,7 @@ There are some special members used by Tasker:
 * 'task_done': is the task done or not
 * 'dep': tasks that should be finished before the task can be executed
 * 'next_task': next task to be activated when the task is finished
-* 'milestone_timeout': timeout is seconds between milestones
+* 'milestone': the record number where the next milestone will be reached
 
 ## The $params array
 Tasker provides runtime parameters for the task's function in an array:
