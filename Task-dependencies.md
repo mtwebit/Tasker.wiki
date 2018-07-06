@@ -1,7 +1,7 @@
 You can specify execution dependencies between tasks.
 
 ## A task wants another task to be finished
-Simply add a 'dep' option when creating the task:
+Simply add a 'dep' field to $taskData when creating the task:
 ```php
 $taskData['dep'] = $othertask;
 $task = $tasker->createTask($class, $method, $page, 'This task depends on '.$othertask->title, $taskData);
