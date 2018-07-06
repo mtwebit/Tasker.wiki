@@ -4,7 +4,7 @@ It's pretty simple but your code needs to be prepared for this.
 ## Writing a function to be called by Tasker
 Your function performs a long running job. There are two consequences:
 * Prepare to be interrupted (e.g. when maximum execution time is reached) and continued later
-* Report the progress to the user periodically.  
+* Periodically report the progress to the user using Tasker's API
 
 Tasker provides help for solving both: a persistent storage ($taskData array) and a callback to save and report progress. Some runtime parameters (including a reference to the $task object) is also passed to your function.  
 
