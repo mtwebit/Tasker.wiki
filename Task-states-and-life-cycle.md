@@ -1,5 +1,8 @@
-Tasks have various states and Tasker performs state transitions according to the user commands and their life cycle.  
-TaskerAdmin provides an admin interface for Tasker where you can monitor tasks, their state and progress, and you can also perform state transitions.  
-Using the Tasker API or TaskerAdmin GUI you can activate, stop, suspend, reset, kill and trash tasks.
+Tasks have various states:
+* taskActive: ready to run (will be activated by the schedulers)
+* taskWaiting: waiting to be activated
+* taskFinished: finished
+* taskKilled: killed by the user (progress is reset to zero)
+* taskFailed: failed to execute
 
-## This is likely to change :)
+TaskerAdmin provides an administrative interface where you can monitor tasks, their state and progress, and you can also perform state transitions.  
