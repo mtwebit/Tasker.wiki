@@ -20,4 +20,5 @@ See the separated Wiki page.
 
 # Monitoring a task's execution
 TaskerAdmin provides a simple GUI to list tasks and monitor their status and execution.  
-You can also start, stop, reset and kill tasks, or edit the task pages including their taskData array.
+You can also start, stop, reset and kill tasks, or edit the task pages including their taskData array.  
+Your code can also check the progress, log messages and other details by reading the properties of the hidden task page.
