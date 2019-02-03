@@ -1,8 +1,16 @@
-Tasker is a ProcessWire module to execute long-running jobs (e.g. performing operations on thousands of pages).  
-It executes these tasks in steps in order to handle PHP max_execution_time and memory limits.
+Tasker is a ProcessWire module to support executing long-running jobs (e.g. performing operations on thousands of pages).  
 
-### In order to use Tasker you need the following:
-* a function that performs the long-running job
-* a task created to call the function
-* a task activation method: cron (preferred, tested), LazyCron (not really tested) or TaskerAdmin (tested)
-* (optionally) a monitoring tool that is used to follow the task's progress, e.g. TaskerAdmin
+### Tasker supports developers
+* to run jobs in the background using cron or LazyCron
+* to gracefully handle memory and execution time limits
+* by providing a state-saving mechanism to store the task's progress
+
+### Its companion module Taskeradmin
+* provides a step-by-step execution method via async HTTP calls
+* allows to monitor the task's progress, helps to check log messages and task data
+* allows manual state transitions (starting, killing, stopping, resuming etc. tasks)
+
+### In order to use Tasker you need the following
+* implement a function that performs the long-running job
+* create a task to call the function
+* choose an execution method (scheduler): cron (preferred, tested), LazyCron (not really tested) or TaskerAdmin (tested)
