@@ -13,7 +13,7 @@ The skeleton of a long running job may look like this
 function my_long_running_function($page, &$taskData, $params) {
   // initialize task data if this is the first invocation
   if (!$taskData['records_processed']) {
-    $taskData['max_records'] = estimate_task_size(); // count record, file size etc.
+    $taskData['max_records'] = ... estimate task size: count records, file size etc.
   }
 
   // check if we have anything left to do
@@ -26,28 +26,26 @@ function my_long_running_function($page, &$taskData, $params) {
   $tasker = wire('modules')->get('Tasker');
   $task = $params['task'];
 
-  // array of processed entries
+  // array of processed entries (used to display their title to the user)
   $processed = array();
   // the serial of the entry we process
   $entrySerial = 0;
   // the next milestone when we save and report progress
-  $taskData['milestone'] = $entrySerial + 20;
+  $taskData['milestone'] = $taskData['records_processed'] + 20;
 
   // process data records
-  foreach ($records and $record) {
-    $entrySerial++;
-
+  foreach ($records and $record) {  // while fgets() etc.
     // skip records that have been processed
-    if ($entrySerial <= $taskData['records_processed']) continue;
+    if ($entrySerial++ <= $taskData['records_processed']) continue;
 
     if (!process_record($record)) { // the actual record processor
       $this->error('Error processing the record.');
-      return false; // the task will be stopped with an error message
+      return false; // the task will be stopped
       // you may also report a warning message and continue with the next record
     }
 
     $taskData['records_processed']++;
-    $processed[] = $record;
+    $processed[] = $record->title;
 
     // save the progress if a milestone was reached
     if ($tasker->saveProgressAtMilestone($task, $taskData, $params)) {
@@ -59,7 +57,6 @@ function my_long_running_function($page, &$taskData, $params) {
     // check whether the task is still allowed to execute
     if (!$tasker->allowedToExecute($task, $params)) {
       $taskData['task_done'] = 0;
-      $taskData['offset'] = $entrySerial;
       break; // the foreach loop
     }
   } // end of the loop
@@ -78,7 +75,7 @@ When the function returns Tasker will calculate the task's progress and saves ev
 
 ## $tasker->saveProgressAtMilestone()
 This method checks whether a milestone has been reached and returns true if yes.
-At milestones Tasker also saves the task's progress including log messages so monitoring tools will see the updated task data.  
+At milestones Tasker also saves the task's progress including log messages so monitoring tools (other threads) will see the updated task data.  
 
 ## $tasker->allowedToExecute()
 This returns false if
@@ -96,12 +93,12 @@ There are some special members used by Tasker:
 * 'records_processed': number of records processed by your function (set to 0 at start)
 * 'max_records': maximum number of records to be processed
 * 'task_done': is the task done or not
-* 'dep': tasks that should be finished before the task can be executed
-* 'next_task': next task to be activated when the task is finished
+* 'dep': tasks that should be finished before the actual task can be executed
+* 'next_task': next task to be activated when the task is finished (handled automatically by Tasker)
 * 'milestone': the record number where the next milestone will be reached
 
 ## The $params array
 Tasker provides runtime parameters for the task's function in an array:
 * 'timeout': the time() when the task should be stopped
 * 'invoker': Tasker scheduler (cron, lazyCron) or username who invoked the task
-* 'task': reference to the task object
+* 'task': reference to the task Page object
