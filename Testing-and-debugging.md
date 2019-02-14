@@ -17,5 +17,5 @@ Again: it is always a good idea to finalize your app before using Tasker to exec
 
 ## Common problems
 
-### Mysql Server Has Gone Away'
-Check and increase wait_timeout to match the execution time of your longest task.
+### Mysql Server Has Gone Away
+Check and increase wait_timeout in your MySQL config to match the execution time of your longest task.
