@@ -14,3 +14,8 @@ https://example.org/processwire/page/tasks/api?id=60343&cmd=exec
 It may display "PHP: Warning ...." or other messages.
 
 Again: it is always a good idea to finalize your app before using Tasker to execute it.
+
+## Common problems
+
+### Mysql Server Has Gone Away'
+Check and increase wait_timeout to match the execution time of your longest task.
