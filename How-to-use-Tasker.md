@@ -3,7 +3,10 @@ If you're instructed to install and configure Tasker...
 
 ## Configure the module
 After installing the module you need to specify an execution method for tasks.  
-Unix Cron is the recommended way to go. It has no time limitation and it usually has less constraints than any other method.  
+Unix Cron is the recommended way to go. It has no time limitation and it usually has less constraints than any other method. This is a fairly complex crontab entry that runs tasks in a Docker container:
+```sh
+*/2 * * * * docker exec --user nginx taskerdemo bash -c "cd /var/www/html/taskerdemo/site/modules/Tasker && /usr/bin/php runByCron.php"
+```
 TODO describe other methods (LazyCron and JS).
 
 # For developers
