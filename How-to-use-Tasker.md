@@ -1,3 +1,14 @@
+# For users
+If you're instructed to install and configure Tasker...  
+
+## Configure the module
+After installing the module you need to specify an execution method for tasks.  
+Unix Cron is the recommended way to go. It has no time limitation and it usually has less constraints than any other method.  
+TODO describe other methods (LazyCron and JS).
+
+# For developers
+If you develop a module that will use tasker...  
+
 ## Creating a task
 Instead of executing a long job (e.g. creating a large number of pages during an import) you can create a task and let Tasker manage the execution.
 ```php
